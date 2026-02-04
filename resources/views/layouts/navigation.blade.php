@@ -30,6 +30,12 @@
                                 Mahasiswa
                             </x-nav-link>
 
+                            <x-nav-link :href="route('bimbingan.index')" 
+                                :active="request()->is('bimbingan*')">
+                                Bimbingan Online 
+                                <span id="notif-bimbingan" class="ml-1 inline-block bg-red-600 text-white text-xs px-1 rounded-full" style="display:none;">0</span>
+                            </x-nav-link>
+
                         @endif
                     @endauth
 
@@ -104,14 +110,16 @@
                 Dashboard
             </x-responsive-nav-link>
 
-            <!-- MOBILE ADMIN MENU -->
             @auth
                 @if(auth()->user()->role === 'admin')
-
                     <x-responsive-nav-link :href="url('/mahasiswa')">
                         Mahasiswa
                     </x-responsive-nav-link>
 
+                    <x-responsive-nav-link :href="route('bimbingan.index')">
+                        Bimbingan Online 
+                        <span id="notif-bimbingan-mobile" class="ml-1 inline-block bg-red-600 text-white text-xs px-1 rounded-full" style="display:none;">0</span>
+                    </x-responsive-nav-link>
                 @endif
             @endauth
 
@@ -153,3 +161,36 @@
 
     </div>
 </nav>
+
+<!-- JS Realtime Notifications -->
+<script src="https://js.pusher.com/8.0/pusher.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/laravel-echo/1.12.0/echo.iife.js"></script>
+
+<script>
+    Pusher.logToConsole = false;
+
+    window.Echo = new Echo({
+        broadcaster: 'pusher',
+        key: '{{ env("PUSHER_APP_KEY") }}',
+        cluster: '{{ env("PUSHER_APP_CLUSTER") }}',
+        forceTLS: true
+    });
+
+    // Listener tiket baru
+    Echo.channel('bimbingan-channel')
+        .listen('BimbinganCreated', (e) => {
+            
+            // Update badge desktop
+            let notif = document.getElementById('notif-bimbingan');
+            notif.style.display = 'inline-block';
+            notif.innerText = parseInt(notif.innerText||0) + 1;
+
+            // Update badge mobile
+            let notifMobile = document.getElementById('notif-bimbingan-mobile');
+            notifMobile.style.display = 'inline-block';
+            notifMobile.innerText = parseInt(notifMobile.innerText||0) + 1;
+
+            // Optional: alert
+            // alert('Tiket Bimbingan baru: ' + e.tiket.judul);
+        });
+</script>

@@ -1,48 +1,69 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tambah Mahasiswa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
 
-@section('content')
-<div class="container">
+<div class="container mt-5">
+    <a href="/dashboard" class="btn btn-secondary mb-3">← Dashboard</a>
+    <a href="/mahasiswa" class="btn btn-info mb-3">Daftar Mahasiswa</a>
 
-    <a href="{{ route('dashboard') }}" class="btn btn-secondary mb-3">
-        ← Kembali ke Dashboard
-    </a>
-
-    <div class="card">
-        <div class="card-header">Tambah Mahasiswa</div>
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            Tambah Mahasiswa
+        </div>
 
         <div class="card-body">
-            <form action="/mahasiswa" method="POST" enctype="multipart/form-data">
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <form action="{{ route('mahasiswa.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
 
                 <div class="mb-3">
                     <label>NIM</label>
-                    <input type="text" name="nim" class="form-control">
+                    <input type="text" name="nim" class="form-control" value="{{ old('nim') }}" required>
                 </div>
 
                 <div class="mb-3">
                     <label>Nama</label>
-                    <input type="text" name="nama" class="form-control">
+                    <input type="text" name="nama" class="form-control" value="{{ old('nama') }}" required>
                 </div>
 
                 <div class="mb-3">
                     <label>Angkatan</label>
-                    <input type="text" name="angkatan" class="form-control">
+                    <input type="number" name="angkatan" class="form-control" value="{{ old('angkatan') }}" required>
                 </div>
 
                 <div class="mb-3">
                     <label>Prodi</label>
-                    <select name="prodi_id" class="form-control">
+                    <select name="prodi_id" class="form-control" required>
+                        <option value="">-- Pilih Prodi --</option>
                         @foreach($prodis as $prodi)
-                            <option value="{{ $prodi->id }}">{{ $prodi->nama_prodi }}</option>
+                            <option value="{{ $prodi->id }}" {{ old('prodi_id') == $prodi->id ? 'selected' : '' }}>
+                                {{ $prodi->nama_prodi }}
+                            </option>
                         @endforeach
                     </select>
                 </div>
 
                 <div class="mb-3">
-                    <label>Dosen</label>
-                    <select name="dosen_id" class="form-control">
-                        @foreach($dosens as $dsn)
-                            <option value="{{ $dsn->id }}">{{ $dsn->nama_dosen }}</option>
+                    <label>Dosen Pembimbing</label>
+                    <select name="dosen_id" class="form-control" required>
+                        <option value="">-- Pilih Dosen --</option>
+                        @foreach($dosens as $dosen)
+                            <option value="{{ $dosen->id }}" {{ old('dosen_id') == $dosen->id ? 'selected' : '' }}>
+                                {{ $dosen->nama_dosen }}
+                            </option>
                         @endforeach
                     </select>
                 </div>
@@ -52,9 +73,11 @@
                     <input type="file" name="foto" class="form-control">
                 </div>
 
-                <button class="btn btn-primary">Simpan</button>
+                <button type="submit" class="btn btn-success">Simpan</button>
             </form>
         </div>
     </div>
 </div>
-@endsection
+
+</body>
+</html>
